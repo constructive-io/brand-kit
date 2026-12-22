@@ -1,12 +1,21 @@
 import { gridToVoxels } from '@constructive-io/brand-geometry';
 
-import { projectFaces, renderFrame, renderSvg, viewBoxForBounds } from '../src';
+import { projectedFacesOcclude, projectFaces, renderFrame, renderSvg, viewBoxForBounds } from '../src';
 
 const MARK = gridToVoxels([[0, 1, 1], [1, 0, 0], [1, 0, 0], [0, 1, 1]], 'Yz');
 
 describe('renderSvg(MARK)', () => {
   it('matches the golden mark', () => {
     expect(renderSvg(MARK).svg).toMatchSnapshot();
+  });
+
+  it('draws fills underneath strokes when faces do not occlude', () => {
+    const { svg } = renderSvg(MARK);
+    expect(projectedFacesOcclude(projectFaces(MARK))).toBe(false);
+    expect(svg).toContain('<g stroke="none">');
+    expect(svg).toMatch(/<g fill="none" stroke="#01A1FF"/);
+    // Fills come before the stroke layer so opaque faces never cover edge strokes.
+    expect(svg.indexOf('stroke="none"')).toBeLessThan(svg.indexOf('fill="none"'));
   });
 
   it('draws 3 visible faces per exposed side', () => {
@@ -24,7 +33,7 @@ describe('renderSvg(MARK)', () => {
 
   it('supports the other modes', () => {
     expect(renderSvg(MARK, { mode: 'outline' }).svg).toContain('fill="none"');
-    expect(renderSvg(MARK, { mode: 'outline' }).svg).not.toContain('#01A1FF"\n');
+    expect(renderSvg(MARK, { mode: 'outline' }).svg).not.toContain('fill="#01A1FF"');
     const wf = renderSvg(MARK, { mode: 'wireframe' });
     expect(wf.faces.length).toBe(30);
     expect(wf.svg).toContain('opacity=');
@@ -46,6 +55,18 @@ describe('renderSvg', () => {
 
   it('renders empty models', () => {
     expect(renderSvg({ voxels: [] }).svg).toContain('<svg');
+  });
+
+  it('keeps fill+stroke together when projected faces occlude', () => {
+    // Axis-aligned lattice faces tile without overlap under isometric projection.
+    // Spinning a cube breaks that tiling so nearer fills must cover farther strokes.
+    const rest = MARK.voxels.map(() => ({ offset: { x: 0, y: 0, z: 0 }, scale: 1, opacity: 1, spin: 0 }));
+    const spun = rest.map((t, i) => (i === 0 ? { ...t, spin: Math.PI / 4 } : t));
+    expect(projectedFacesOcclude(renderFrame(MARK, spun).faces)).toBe(true);
+    const { svg } = renderFrame(MARK, spun);
+    expect(svg).not.toContain('<g stroke="none">');
+    expect(svg).toMatch(/fill="#[0-9A-Fa-f]+"/);
+    expect(svg).toContain('stroke="#01A1FF"');
   });
 });
 

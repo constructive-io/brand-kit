@@ -185,7 +185,7 @@ export function generateAll(): GeneratedFile[] {
 const HELP = `brand-kit — Constructive brand geometry tools
 
   brand-kit svg  [mark | text <str> | grid <rows>] [--mode filled|outline|wireframe]
-                 [--colorway light|dark|mono|solid] [--plane Yz] [--size 120]
+                 [--colorway light|dark|mono|solid|brand] [--plane Yz] [--size 120]
                  [--stroke-width 10] [--padding 20] [--background #fff] [--out file.svg]
   brand-kit obj  [mark | text <str> | grid <rows>] [--colorway solid] [--plane Yz]
                  [--size 1] [--z-up] [--out dir]

@@ -15,6 +15,7 @@ const official = [
 const generated = [
   { file: 'mark-light.svg', name: 'Cube mark · light', bg: '#fff' },
   { file: 'mark-dark.svg', name: 'Cube mark · dark', bg: '#232323' },
+  { file: 'mark-brand.svg', name: 'Cube mark · brand', bg: '#01A1FF' },
   { file: 'mark-mono.svg', name: 'Cube mark · mono', bg: '#fff' },
   { file: 'mark-solid.svg', name: 'Cube mark · solid', bg: '#F3F6FA' },
   { file: 'mark-outline.svg', name: 'Cube mark · outline', bg: '#fff' },
@@ -74,7 +75,7 @@ export function Logos() {
           <h3>Do</h3>
           <ul className="rule-list">
             <li>Keep clear space of at least one cube width around the mark.</li>
-            <li>Use the light colorway on white and mist; dark on ink.</li>
+            <li>Use the light colorway on white and mist; dark on ink; brand on blue.</li>
             <li>Render at or above 24px — the mark loses its cubes below that.</li>
             <li>Regenerate from the kit rather than editing exported files.</li>
           </ul>

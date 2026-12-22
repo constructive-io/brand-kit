@@ -27,7 +27,7 @@ export interface FaceColors {
 }
 
 /** Colorways for the mark. */
-export const colorways: Record<'light' | 'dark' | 'mono' | 'solid', FaceColors & { stroke: string }> = {
+export const colorways: Record<'light' | 'dark' | 'mono' | 'solid' | 'brand', FaceColors & { stroke: string }> = {
   /** White faces, blue right face and edges — the primary mark on light backgrounds. */
   light: { top: colors.white, left: colors.white, right: colors.blue, stroke: colors.blue },
   /** Same construction on dark backgrounds. */
@@ -36,4 +36,6 @@ export const colorways: Record<'light' | 'dark' | 'mono' | 'solid', FaceColors &
   mono: { top: colors.white, left: colors.white, right: colors.white, stroke: colors.ink },
   /** Shaded solid for 3D. */
   solid: { top: '#4FBDFF', left: '#0186D6', right: colors.blue, stroke: colors.blue },
+  /** Opaque blue faces with white right face and edges — on brand-blue backgrounds. */
+  brand: { top: colors.blue, left: colors.blue, right: colors.white, stroke: colors.white },
 };
