@@ -100,6 +100,7 @@ export interface FaviconOptions {
   /** Square canvas size in px. Defaults to 48. */
   size?: number;
   theme?: LockupTheme;
+  background?: string;
 }
 
 /** Render a square favicon derived from `MARK` with small-size stroke weight. */
@@ -119,9 +120,10 @@ export function renderFavicon(opts: FaviconOptions = {}): LockupResult {
     },
   );
   const viewBox = `0 0 ${size} ${size}`;
+  const bg = opts.background ? `  <rect width="${size}" height="${size}" fill="${opts.background}"/>\n` : '';
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${viewBox}" fill="none">\n` +
-    `${fitted.inner}\n</svg>\n`;
+    `${bg}${fitted.inner}\n</svg>\n`;
   return { svg, width: size, height: size, viewBox };
 }
 
@@ -132,6 +134,7 @@ export interface AppIconOptions {
   size?: number;
   /** `full` fills the square canvas; `tile` renders a macOS-proportioned rounded tile. */
   style?: AppIconStyle;
+  theme?: LockupTheme;
   background?: string;
 }
 
@@ -139,8 +142,10 @@ export interface AppIconOptions {
 export function renderAppIcon(opts: AppIconOptions = {}): LockupResult {
   const size = opts.size ?? 1024;
   const style = opts.style ?? 'full';
-  const bg = opts.background ?? colors.blue;
-  const cw = colorways.brand;
+  const theme = opts.theme ?? 'brand';
+  const defaultBg = theme === 'dark' ? colors.ink : theme === 'light' ? colors.white : colors.blue;
+  const bg = opts.background ?? defaultBg;
+  const cw = colorways[theme];
 
   const isTile = style === 'tile';
   const margin = isTile ? size * 0.22 : size * 0.125;

@@ -138,19 +138,27 @@ export function lockupCommand(positional: string[], flags: Flags): string {
 
 export function iconCommand(positional: string[], flags: Flags): string {
   const kind = positional[0] ?? 'favicon';
-  const theme = str(flags.theme, 'light') as LockupTheme;
+  const hasTheme = typeof flags.theme === 'string';
+  const theme = (hasTheme ? flags.theme : kind === 'favicon' ? 'light' : 'brand') as LockupTheme;
   if (!LOCKUP_THEMES.includes(theme)) {
     throw new Error(`unknown theme "${theme}" (${LOCKUP_THEMES.join(', ')})`);
   }
+  const background = typeof flags.background === 'string' ? flags.background : undefined;
   switch (kind) {
   case 'favicon':
-    return renderFavicon({ size: num(flags.size, 48), theme }).svg;
+    return renderFavicon({ size: num(flags.size, 48), theme, background }).svg;
   case 'app-icon':
-    return renderAppIcon({ size: num(flags.size, 1024), style: 'full', background: typeof flags.background === 'string' ? flags.background : undefined }).svg;
+    return renderAppIcon({ size: num(flags.size, 1024), style: 'full', theme, background }).svg;
   case 'app-icon-tile':
-    return renderAppIcon({ size: num(flags.size, 1024), style: 'tile', background: typeof flags.background === 'string' ? flags.background : undefined }).svg;
-  case 'mask':
-    return renderMaskMark({ width: num(flags.width, 612), height: num(flags.height, 965) }).svg;
+    return renderAppIcon({ size: num(flags.size, 1024), style: 'tile', theme, background }).svg;
+  case 'mask': {
+    if (hasTheme) throw new Error('mask icon does not accept --theme');
+    if (background !== undefined) throw new Error('mask icon does not accept --background');
+    const hasSize = typeof flags.size === 'string';
+    const width = typeof flags.width === 'string' ? Number(flags.width) : hasSize ? Number(flags.size) : 612;
+    const height = typeof flags.height === 'string' ? Number(flags.height) : hasSize ? Number(flags.size) : 965;
+    return renderMaskMark({ width, height }).svg;
+  }
   default:
     throw new Error(`unknown icon "${kind}" (favicon | app-icon | app-icon-tile | mask)`);
   }

@@ -347,13 +347,19 @@ export function renderSvgFitted(model: VoxelModel, box: TargetBox, opts: FitOpti
   const strokeRatio = opts.strokeRatio ?? 1 / 12;
   const unitFaces = projectFaces(model, { ...opts, size: 1 });
   const unitVb = viewBoxFor(unitFaces, 0);
-  const availW = Math.max(0, box.width - margin * 2);
-  const availH = Math.max(0, box.height - margin * 2);
+  const availW = box.width - margin * 2;
+  const availH = box.height - margin * 2;
+  if (availW <= 0 || availH <= 0) {
+    throw new Error(`target box (${box.width}x${box.height}) leaves no room after margin ${margin}`);
+  }
   const hasExplicitStroke = opts.strokeWidth !== undefined;
   const explicitStroke = opts.strokeWidth ?? 0;
   const s = hasExplicitStroke
     ? Math.min((availW - explicitStroke) / unitVb.w, (availH - explicitStroke) / unitVb.h)
     : Math.min(availW / (unitVb.w + strokeRatio), availH / (unitVb.h + strokeRatio));
+  if (s <= 0) {
+    throw new Error(`strokeWidth ${explicitStroke} exceeds available target box (${availW}x${availH})`);
+  }
   const strokeWidth = hasExplicitStroke ? explicitStroke : s * strokeRatio;
   const p = opts.precision ?? DEFAULTS.precision;
   const roundedStroke = Number(fmt(strokeWidth, p));
@@ -466,7 +472,7 @@ export function renderFrame(model: VoxelModel, transforms: VoxelTransform[], opt
   const vb = opts.viewBox ?? viewBoxFor(faces, o.padding + o.strokeWidth / 2);
   const pathFaces: PathFace[] = faces.map((f) => ({
     points: f.points,
-    fill: o.mode === 'filled' ? f.fill : 'none',
+    fill: o.mode === 'filled' ? f.fill : o.mode === 'mask' && f.face === '+x' ? f.fill : 'none',
     depth: f.depth,
     opacity: f.opacity,
     hidden: o.mode === 'wireframe' && !isVisibleFace(f.face),
