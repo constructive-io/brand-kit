@@ -20,7 +20,9 @@ export type RenderMode =
   /** Visible faces, no fill — the hidden-line drawing. */
   | 'outline'
   /** Every exposed face as a stroke — see-through construction lines. */
-  | 'wireframe';
+  | 'wireframe'
+  /** CSS-mask-safe silhouette: transparent top/left faces, solid right face and edges. */
+  | 'mask';
 
 export interface RenderOptions {
   mode?: RenderMode;
@@ -247,23 +249,24 @@ function assembleSvg(
   const strokeGroupAttrs =
     `stroke="${o.stroke}" stroke-width="${o.strokeWidth}" stroke-linejoin="${o.strokeLinejoin}" stroke-linecap="round"`;
 
-  if (o.mode === 'filled') {
+  if (o.mode === 'filled' || o.mode === 'mask') {
     const hoistStrokes = !projectedFacesOcclude(faces);
 
     if (hoistStrokes) {
-      const fillPaths = faces.map((f) => {
-        const attrs = [`d="${pathFor(f.points, p)}"`, `fill="${f.fill}"`, ...opacityAttr(f.opacity, p), ...annotateAttrs(f.annotate)];
-        return `    <path ${attrs.join(' ')}/>`;
-      });
+      const fillPaths = faces
+        .filter((f) => f.fill !== 'none')
+        .map((f) => {
+          const attrs = [`d="${pathFor(f.points, p)}"`, `fill="${f.fill}"`, ...opacityAttr(f.opacity, p), ...annotateAttrs(f.annotate)];
+          return `    <path ${attrs.join(' ')}/>`;
+        });
       const strokePaths = faces.map((f) => {
         const attrs = [`d="${pathFor(f.points, p)}"`, ...opacityAttr(f.opacity, p), ...annotateAttrs(f.annotate)];
         return `    <path ${attrs.join(' ')}/>`;
       });
+      const fillGroup = fillPaths.length > 0 ? `  <g stroke="none">\n` + fillPaths.join('\n') + `\n  </g>\n` : '';
       return (
         open +
-        `  <g stroke="none">\n` +
-        fillPaths.join('\n') +
-        `\n  </g>\n` +
+        fillGroup +
         `  <g fill="none" ${strokeGroupAttrs}>\n` +
         strokePaths.join('\n') +
         `\n  </g>\n</svg>\n`
@@ -303,13 +306,90 @@ export function renderSvg(model: VoxelModel, opts: RenderOptions = {}): RenderRe
 
   const pathFaces: PathFace[] = faces.map((f) => ({
     points: f.points,
-    fill: o.mode === 'filled' ? f.fill : 'none',
+    fill: o.mode === 'filled' ? f.fill : o.mode === 'mask' && f.face === '+x' ? f.fill : 'none',
     depth: f.depth,
     hidden: o.mode === 'wireframe' && !isVisibleFace(f.face),
     annotate: o.annotate ? { face: f.face, voxel: `${f.voxel.x},${f.voxel.y},${f.voxel.z}` } : undefined,
   }));
 
   return { svg: assembleSvg(pathFaces, vb, o), viewBox: vb, faces };
+}
+
+export interface TargetBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface FitOptions extends Omit<RenderOptions, 'size' | 'padding'> {
+  /** Margin inside the target box in target units. Defaults to 0. */
+  margin?: number;
+  /** Stroke width as a fraction of cube edge length when `strokeWidth` is omitted. Defaults to 1/12. */
+  strokeRatio?: number;
+}
+
+export interface FittedResult {
+  /** Inner SVG markup (`<g>` elements) positioned inside `box`. */
+  inner: string;
+  /** Complete standalone `<svg>` wrapping `inner` with `viewBox="0 0 width height"`. */
+  svg: string;
+  size: number;
+  strokeWidth: number;
+}
+
+/**
+ * Project a voxel model so it fits centered inside `box`, returning both the
+ * standalone `<svg>` and the inner `<g>` markup for composing lockups/icons.
+ */
+export function renderSvgFitted(model: VoxelModel, box: TargetBox, opts: FitOptions = {}): FittedResult {
+  const margin = opts.margin ?? 0;
+  const strokeRatio = opts.strokeRatio ?? 1 / 12;
+  const unitFaces = projectFaces(model, { ...opts, size: 1 });
+  const unitVb = viewBoxFor(unitFaces, 0);
+  const availW = Math.max(0, box.width - margin * 2);
+  const availH = Math.max(0, box.height - margin * 2);
+  const hasExplicitStroke = opts.strokeWidth !== undefined;
+  const explicitStroke = opts.strokeWidth ?? 0;
+  const s = hasExplicitStroke
+    ? Math.min((availW - explicitStroke) / unitVb.w, (availH - explicitStroke) / unitVb.h)
+    : Math.min(availW / (unitVb.w + strokeRatio), availH / (unitVb.h + strokeRatio));
+  const strokeWidth = hasExplicitStroke ? explicitStroke : s * strokeRatio;
+  const p = opts.precision ?? DEFAULTS.precision;
+  const roundedStroke = Number(fmt(strokeWidth, p));
+  const o = {
+    ...DEFAULTS,
+    ...opts,
+    size: s,
+    padding: 0,
+    strokeWidth: roundedStroke,
+  };
+
+  const cx = unitVb.x + unitVb.w / 2;
+  const cy = unitVb.y + unitVb.h / 2;
+  const tx = box.x + box.width / 2 - cx * s;
+  const ty = box.y + box.height / 2 - cy * s;
+
+  const faces = projectFaces(model, { ...opts, size: s }).map((f) => ({
+    ...f,
+    points: f.points.map((pt) => ({ x: pt.x + tx, y: pt.y + ty })),
+  }));
+
+  const pathFaces: PathFace[] = faces.map((f) => ({
+    points: f.points,
+    fill: o.mode === 'filled' ? f.fill : o.mode === 'mask' && f.face === '+x' ? f.fill : 'none',
+    depth: f.depth,
+    hidden: o.mode === 'wireframe' && !isVisibleFace(f.face),
+    annotate: o.annotate ? { face: f.face, voxel: `${f.voxel.x},${f.voxel.y},${f.voxel.z}` } : undefined,
+  }));
+
+  const vb: ViewBox = { x: box.x, y: box.y, w: box.width, h: box.height };
+  const svg = assembleSvg(pathFaces, vb, o);
+  const inner = svg
+    .replace(/^<svg[^>]*>\n/, '')
+    .replace(/\n<\/svg>\n?$/, '');
+
+  return { inner, svg, size: s, strokeWidth: roundedStroke };
 }
 
 

@@ -1,4 +1,4 @@
-import { generateAll, objCommand, parseArgs, planeSlug, svgCommand } from '../src';
+import { generateAll, iconCommand, lockupCommand, objCommand, parseArgs, planeSlug, svgCommand } from '../src';
 
 describe('parseArgs', () => {
   it('parses command, positionals and flags', () => {
@@ -41,11 +41,27 @@ describe('generateAll', () => {
     expect(paths).toContain('svg/mark-light.svg');
     expect(paths).toContain('svg/mark-brand.svg');
     expect(paths).toContain('svg/mark-wireframe.svg');
+    expect(paths).toContain('svg/mark-mask.svg');
+    expect(paths).toContain('svg/lockups/constructive-horiz-light.svg');
+    expect(paths).toContain('svg/lockups/constructive-vertical-dark.svg');
+    expect(paths).toContain('svg/icons/favicon-48.svg');
+    expect(paths).toContain('svg/icons/app-icon-1024.svg');
+    expect(paths).toContain('svg/icons/app-icon-tile-1024.svg');
+    expect(paths).toContain('svg/icons/mark-mask-612x965.svg');
     expect(paths).toContain('svg/planes/mark-neg-y_z.svg');
     expect(paths).toContain('svg/alphabet/C.svg');
     expect(paths).toContain('obj/constructive-mark.obj');
     expect(new Set(paths).size).toBe(paths.length);
     expect(files.every((f) => f.content.length > 0)).toBe(true);
+  });
+});
+
+describe('lockupCommand and iconCommand', () => {
+  it('renders lockups and icons with custom sizes', () => {
+    expect(lockupCommand(['horizontal'], { theme: 'brand', width: '320' })).toContain('width="320"');
+    expect(iconCommand(['favicon'], { size: '32' })).toContain('viewBox="0 0 32 32"');
+    expect(iconCommand(['app-icon-tile'], {})).toContain('rx="185"');
+    expect(iconCommand(['mask'], {})).toContain('viewBox="0 0 612 965"');
   });
 });
 

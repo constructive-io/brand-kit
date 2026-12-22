@@ -3,7 +3,9 @@ import { RenderOptions, RenderResult, renderSvg } from '@constructive-io/brand-s
 
 import { MARK } from './mark';
 
+export * from './lockups';
 export * from './mark';
+export * from './wordmark';
 
 /** The Constructive mark as SVG. */
 export function renderMark(opts: RenderOptions = {}): RenderResult {

@@ -1,6 +1,15 @@
 import { bounds, depth, exposedFaces, sortByDepth } from '@constructive-io/brand-geometry';
 
-import { exportMark, MARK, MARK_GRID, renderMark } from '../src';
+import {
+  exportMark,
+  MARK,
+  MARK_GRID,
+  renderAppIcon,
+  renderFavicon,
+  renderLockup,
+  renderMark,
+  renderMaskMark,
+} from '../src';
 
 describe('mark', () => {
   it('is six cubes', () => {
@@ -27,5 +36,33 @@ describe('mark', () => {
   it('renders SVG and OBJ from the same model', () => {
     expect(renderMark().svg).toContain('<svg');
     expect(exportMark().obj).toContain('constructive-mark');
+  });
+});
+
+describe('lockups and icons', () => {
+  it('renders official-proportion lockups with derived mark geometry', () => {
+    const horiz = renderLockup({ variant: 'horizontal', theme: 'light' });
+    expect(horiz.viewBox).toBe('0 0 2441 648');
+    expect(horiz.svg).toContain('fill="#01A1FF"');
+    expect(horiz.svg).toContain('fill="#232323"');
+
+    const scaled = renderLockup({ variant: 'vertical', theme: 'dark', width: 240 });
+    expect(scaled.width).toBe(240);
+    expect(scaled.height).toBe(249);
+    expect(scaled.svg).toContain('fill="#F3F6FA"');
+  });
+
+  it('renders favicons, app icons, and CSS-mask-safe silhouettes', () => {
+    const fav = renderFavicon({ size: 48 });
+    expect(fav.viewBox).toBe('0 0 48 48');
+
+    const tile = renderAppIcon({ size: 1024, style: 'tile' });
+    expect(tile.viewBox).toBe('0 0 1024 1024');
+    expect(tile.svg).toContain('rx="185"');
+
+    const mask = renderMaskMark();
+    expect(mask.viewBox).toBe('0 0 612 965');
+    expect(mask.svg).not.toContain('fill="#FFFFFF"');
+    expect(mask.svg).toContain('fill="#01A1FF"');
   });
 });
