@@ -1,10 +1,19 @@
 import { exportObj } from '@constructive-io/brand-3d';
 import { supportedChars, textToVoxels } from '@constructive-io/brand-font';
 import { colorways, gridToVoxels, isIsoPlane, ISO_PLANES, IsoPlane, VoxelModel } from '@constructive-io/brand-geometry';
-import { MARK, MARK_GRID } from '@constructive-io/brand-logo';
+import {
+  LockupTheme,
+  LockupVariant,
+  MARK,
+  MARK_GRID,
+  renderAppIcon,
+  renderFavicon,
+  renderLockup,
+  renderMaskMark,
+} from '@constructive-io/brand-logo';
 import { choreography, Family, presets, Reel, reels } from '@constructive-io/brand-motion';
 import { animatedSvg, Frame, sequence } from '@constructive-io/brand-motion-2d';
-import { RenderMode, renderSvg } from '@constructive-io/brand-svg';
+import { RenderMode, renderSvg, renderSvgFitted } from '@constructive-io/brand-svg';
 import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
@@ -72,16 +81,87 @@ function colorway(flags: Flags) {
 export function svgCommand(positional: string[], flags: Flags): string {
   const { model } = modelFrom(positional, flags);
   const cw = colorway(flags);
+  const mode = str(flags.mode, 'filled') as RenderMode;
+  const stroke = str(flags.stroke, cw.stroke);
+  const background = typeof flags.background === 'string' ? flags.background : undefined;
+  const annotate = flags.annotate === true;
+
+  if (typeof flags.width === 'string' || typeof flags.height === 'string') {
+    const w = num(flags.width, num(flags.height, 612));
+    const h = num(flags.height, w);
+    return renderSvgFitted(
+      model,
+      { x: 0, y: 0, width: w, height: h },
+      {
+        mode,
+        colors: cw,
+        stroke,
+        strokeWidth: typeof flags['stroke-width'] === 'string' ? Number(flags['stroke-width']) : undefined,
+        margin: num(flags.padding, 0),
+        background,
+        annotate,
+      },
+    ).svg;
+  }
+
   return renderSvg(model, {
-    mode: str(flags.mode, 'filled') as RenderMode,
+    mode,
     size: num(flags.size, 120),
     strokeWidth: num(flags['stroke-width'], 10),
     padding: num(flags.padding, 20),
     colors: cw,
-    stroke: str(flags.stroke, cw.stroke),
-    background: typeof flags.background === 'string' ? flags.background : undefined,
-    annotate: flags.annotate === true,
+    stroke,
+    background,
+    annotate,
   }).svg;
+}
+
+const LOCKUP_VARIANTS: readonly LockupVariant[] = ['mark', 'horizontal', 'vertical'];
+const LOCKUP_THEMES: readonly LockupTheme[] = ['light', 'dark', 'brand'];
+
+export function lockupCommand(positional: string[], flags: Flags): string {
+  const variant = (positional[0] ?? 'horizontal') as LockupVariant;
+  if (!LOCKUP_VARIANTS.includes(variant)) {
+    throw new Error(`unknown lockup variant "${variant}" (${LOCKUP_VARIANTS.join(', ')})`);
+  }
+  const theme = str(flags.theme, 'light') as LockupTheme;
+  if (!LOCKUP_THEMES.includes(theme)) {
+    throw new Error(`unknown theme "${theme}" (${LOCKUP_THEMES.join(', ')})`);
+  }
+  return renderLockup({
+    variant,
+    theme,
+    width: typeof flags.width === 'string' ? Number(flags.width) : undefined,
+    height: typeof flags.height === 'string' ? Number(flags.height) : undefined,
+  }).svg;
+}
+
+export function iconCommand(positional: string[], flags: Flags): string {
+  const kind = positional[0] ?? 'favicon';
+  const hasTheme = typeof flags.theme === 'string';
+  const theme = (hasTheme ? flags.theme : kind === 'favicon' ? 'light' : 'brand') as LockupTheme;
+  if (!LOCKUP_THEMES.includes(theme)) {
+    throw new Error(`unknown theme "${theme}" (${LOCKUP_THEMES.join(', ')})`);
+  }
+  const background = typeof flags.background === 'string' ? flags.background : undefined;
+  switch (kind) {
+  case 'favicon':
+    return renderFavicon({ size: num(flags.size, 48), theme, background }).svg;
+  case 'app-icon':
+    return renderAppIcon({ size: num(flags.size, 1024), style: 'full', theme, background }).svg;
+  case 'app-icon-tile':
+    return renderAppIcon({ size: num(flags.size, 1024), style: 'tile', theme, background }).svg;
+  case 'mask': {
+    if (hasTheme) throw new Error('mask icon does not accept --theme');
+    if (background !== undefined) throw new Error('mask icon does not accept --background');
+    const hasSize = typeof flags.size === 'string';
+    const width = typeof flags.width === 'string' ? Number(flags.width) : hasSize ? Number(flags.size) : 612;
+    const height = typeof flags.height === 'string' ? Number(flags.height) : hasSize ? Number(flags.size) : 965;
+    return renderMaskMark({ width, height }).svg;
+  }
+  default:
+    throw new Error(`unknown icon "${kind}" (favicon | app-icon | app-icon-tile | mask)`);
+  }
 }
 
 export function objCommand(positional: string[], flags: Flags): { obj: string; mtl: string; name: string } {
@@ -134,12 +214,24 @@ export function generateAll(): GeneratedFile[] {
   const push = (path: string, content: string) => files.push({ path, content });
 
   for (const [cwName, cw] of Object.entries(colorways)) {
-    for (const mode of ['filled', 'outline', 'wireframe'] as RenderMode[]) {
+    for (const mode of ['filled', 'outline', 'wireframe', 'mask'] as RenderMode[]) {
       if (mode !== 'filled' && cwName !== 'light') continue;
       const suffix = mode === 'filled' ? cwName : mode;
       push(`svg/mark-${suffix}.svg`, renderSvg(MARK, { mode, colors: cw, stroke: cw.stroke }).svg);
     }
   }
+
+  for (const variant of LOCKUP_VARIANTS) {
+    const slug = variant === 'horizontal' ? 'horiz' : variant;
+    for (const theme of LOCKUP_THEMES) {
+      push(`svg/lockups/constructive-${slug}-${theme}.svg`, renderLockup({ variant, theme }).svg);
+    }
+  }
+
+  push('svg/icons/favicon-48.svg', renderFavicon({ size: 48, theme: 'light' }).svg);
+  push('svg/icons/app-icon-1024.svg', renderAppIcon({ size: 1024, style: 'full' }).svg);
+  push('svg/icons/app-icon-tile-1024.svg', renderAppIcon({ size: 1024, style: 'tile' }).svg);
+  push('svg/icons/mark-mask-612x965.svg', renderMaskMark({ width: 612, height: 965 }).svg);
 
   for (const p of ISO_PLANES) {
     push(`svg/planes/mark-${planeSlug(p)}.svg`, renderSvg(gridToVoxels(MARK_GRID, p), { colors: colorways.light }).svg);
@@ -184,13 +276,18 @@ export function generateAll(): GeneratedFile[] {
 
 const HELP = `brand-kit — Constructive brand geometry tools
 
-  brand-kit svg  [mark | text <str> | grid <rows>] [--mode filled|outline|wireframe]
-                 [--colorway light|dark|mono|solid|brand] [--plane Yz] [--size 120]
-                 [--stroke-width 10] [--padding 20] [--background #fff] [--out file.svg]
-  brand-kit obj  [mark | text <str> | grid <rows>] [--colorway solid] [--plane Yz]
-                 [--size 1] [--z-up] [--out dir]
+  brand-kit svg    [mark | text <str> | grid <rows>] [--mode filled|outline|wireframe|mask]
+                   [--colorway light|dark|mono|solid|brand] [--plane Yz] [--size 120]
+                   [--width W] [--height H] [--stroke-width 10] [--padding 20]
+                   [--background #fff] [--out file.svg]
+  brand-kit lockup [mark | horizontal | vertical] [--theme light|dark|brand]
+                   [--width W] [--height H] [--out file.svg]
+  brand-kit icon   [favicon | app-icon | app-icon-tile | mask] [--size N]
+                   [--theme light|dark|brand] [--background #01A1FF] [--out file.svg]
+  brand-kit obj    [mark | text <str> | grid <rows>] [--colorway solid] [--plane Yz]
+                   [--size 1] [--z-up] [--out dir]
   brand-kit frames [mark | text <str> | grid <rows>] --family explode|assemble|converge|orbit|tetris
-                 [--preset <name>] [--frames 24] [--distance 3] [--colorway light] [--out dir]
+                   [--preset <name>] [--frames 24] [--distance 3] [--colorway light] [--out dir]
   brand-kit generate [--out assets/generated]
 
 Motion presets:
@@ -204,6 +301,18 @@ export function run(argv: string[], log: (s: string) => void = console.log): num
   switch (command) {
   case 'svg': {
     const svg = svgCommand(positional, flags);
+    if (typeof flags.out === 'string') writeFileSync(flags.out, svg);
+    else log(svg);
+    return 0;
+  }
+  case 'lockup': {
+    const svg = lockupCommand(positional, flags);
+    if (typeof flags.out === 'string') writeFileSync(flags.out, svg);
+    else log(svg);
+    return 0;
+  }
+  case 'icon': {
+    const svg = iconCommand(positional, flags);
     if (typeof flags.out === 'string') writeFileSync(flags.out, svg);
     else log(svg);
     return 0;
