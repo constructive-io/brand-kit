@@ -39,6 +39,7 @@ describe('generateAll', () => {
     const files = generateAll();
     const paths = files.map((f) => f.path);
     expect(paths).toContain('svg/mark-light.svg');
+    expect(paths).toContain('svg/mark-brand.svg');
     expect(paths).toContain('svg/mark-wireframe.svg');
     expect(paths).toContain('svg/planes/mark-neg-y_z.svg');
     expect(paths).toContain('svg/alphabet/C.svg');

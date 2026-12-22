@@ -73,6 +73,9 @@ const DEFAULTS: Required<Omit<RenderOptions, 'colors' | 'background'>> = {
   precision: 3,
 };
 
+/** Distance below this is treated as on-boundary (shared edges), not interior. */
+const BOUNDARY_EPS = 1e-6;
+
 function fmt(n: number, precision: number): string {
   const s = n.toFixed(precision);
   return s.replace(/\.?0+$/, '') || '0';
@@ -80,6 +83,82 @@ function fmt(n: number, precision: number): string {
 
 function pathFor(points: Vec2[], precision: number): string {
   return points.map((p, i) => `${i === 0 ? 'M' : 'L'}${fmt(p.x, precision)} ${fmt(p.y, precision)}`).join('') + 'Z';
+}
+
+function cross2(ax: number, ay: number, bx: number, by: number): number {
+  return ax * by - ay * bx;
+}
+
+function boundsOverlap(a: Vec2[], b: Vec2[]): boolean {
+  let aminX = Infinity, aminY = Infinity, amaxX = -Infinity, amaxY = -Infinity;
+  let bminX = Infinity, bminY = Infinity, bmaxX = -Infinity, bmaxY = -Infinity;
+  for (const p of a) {
+    aminX = Math.min(aminX, p.x); aminY = Math.min(aminY, p.y);
+    amaxX = Math.max(amaxX, p.x); amaxY = Math.max(amaxY, p.y);
+  }
+  for (const p of b) {
+    bminX = Math.min(bminX, p.x); bminY = Math.min(bminY, p.y);
+    bmaxX = Math.max(bmaxX, p.x); bmaxY = Math.max(bmaxY, p.y);
+  }
+  return !(amaxX < bminX - BOUNDARY_EPS || bmaxX < aminX - BOUNDARY_EPS || amaxY < bminY - BOUNDARY_EPS || bmaxY < aminY - BOUNDARY_EPS);
+}
+
+/** Strict interior test for a convex polygon (winding-agnostic). */
+function pointInConvexInterior(p: Vec2, poly: Vec2[]): boolean {
+  if (poly.length < 3) return false;
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i];
+    const b = poly[(i + 1) % poly.length];
+    const c = cross2(b.x - a.x, b.y - a.y, p.x - a.x, p.y - a.y);
+    if (Math.abs(c) <= BOUNDARY_EPS) return false; // on boundary
+    const s = c > 0 ? 1 : -1;
+    if (sign === 0) sign = s;
+    else if (s !== sign) return false;
+  }
+  return sign !== 0;
+}
+
+/** Proper segment intersection (not merely shared endpoints / collinear overlap). */
+function segmentsCrossProperly(a: Vec2, b: Vec2, c: Vec2, d: Vec2): boolean {
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const ac = cross2(abx, aby, c.x - a.x, c.y - a.y);
+  const ad = cross2(abx, aby, d.x - a.x, d.y - a.y);
+  if (ac * ad >= -BOUNDARY_EPS) return false; // c,d on same side (or on) of ab
+  const cdx = d.x - c.x, cdy = d.y - c.y;
+  const ca = cross2(cdx, cdy, a.x - c.x, a.y - c.y);
+  const cb = cross2(cdx, cdy, b.x - c.x, b.y - c.y);
+  return ca * cb < -BOUNDARY_EPS;
+}
+
+/** True when two convex projected faces share positive interior area (not just an edge). */
+function convexPolysOverlapInterior(a: Vec2[], b: Vec2[]): boolean {
+  if (!boundsOverlap(a, b)) return false;
+  for (const p of a) if (pointInConvexInterior(p, b)) return true;
+  for (const p of b) if (pointInConvexInterior(p, a)) return true;
+  for (let i = 0; i < a.length; i++) {
+    const a0 = a[i], a1 = a[(i + 1) % a.length];
+    for (let j = 0; j < b.length; j++) {
+      if (segmentsCrossProperly(a0, a1, b[j], b[(j + 1) % b.length])) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * True when any closer face's projection covers positive area of a farther face —
+ * i.e. opaque fills would hide strokes if all strokes were hoisted on top.
+ * Shared edges alone do not count.
+ */
+export function projectedFacesOcclude(faces: ReadonlyArray<Pick<RenderedFace, 'points' | 'depth'>>): boolean {
+  for (let i = 0; i < faces.length; i++) {
+    for (let j = i + 1; j < faces.length; j++) {
+      // Same-depth faces only meet at shared edges on the integer lattice; still
+      // run the interior test so diagonal same-depth pairs are handled if needed.
+      if (convexPolysOverlapInterior(faces[i].points, faces[j].points)) return true;
+    }
+  }
+  return false;
 }
 
 /** Project a voxel model to 2D faces, back-to-front. */
@@ -123,37 +202,114 @@ export function viewBoxFor(faces: RenderedFace[], padding: number): ViewBox {
   return { x: minX - padding, y: minY - padding, w: maxX - minX + padding * 2, h: maxY - minY + padding * 2 };
 }
 
+interface PathFace {
+  points: Vec2[];
+  fill: string;
+  depth: number;
+  opacity?: number;
+  hidden?: boolean;
+  annotate?: { face: string; voxel: string };
+}
+
+function annotateAttrs(a: PathFace['annotate']): string[] {
+  if (!a) return [];
+  return [`data-face="${a.face}"`, `data-voxel="${a.voxel}"`];
+}
+
+function opacityAttr(opacity: number | undefined, precision: number): string[] {
+  if (opacity === undefined || opacity >= 1) return [];
+  return [`opacity="${fmt(opacity, precision)}"`];
+}
+
+/**
+ * Assemble an SVG document. In `filled` mode, when projected faces do not occlude
+ * each other (the Constructive mark, planar alphabet glyphs, etc.), opaque fills
+ * are emitted in a stroke-less layer underneath a fill-less stroke layer so shared
+ * edges stay crisp. When faces do occlude (e.g. animated cubes that overlap), each
+ * face keeps fill+stroke together in painter's order so nearer fills correctly
+ * cover farther strokes.
+ */
+function assembleSvg(
+  faces: PathFace[],
+  vb: ViewBox,
+  o: Required<Omit<RenderOptions, 'colors' | 'background'>> & { background?: string },
+): string {
+  const p = o.precision;
+  const bg = o.background
+    ? `  <rect x="${fmt(vb.x, p)}" y="${fmt(vb.y, p)}" width="${fmt(vb.w, p)}" height="${fmt(vb.h, p)}" fill="${o.background}"/>\n`
+    : '';
+
+  const open =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${[vb.x, vb.y, vb.w, vb.h].map((n) => fmt(n, p)).join(' ')}" ` +
+    `width="${fmt(vb.w, p)}" height="${fmt(vb.h, p)}">\n` +
+    bg;
+
+  const strokeGroupAttrs =
+    `stroke="${o.stroke}" stroke-width="${o.strokeWidth}" stroke-linejoin="${o.strokeLinejoin}" stroke-linecap="round"`;
+
+  if (o.mode === 'filled') {
+    const hoistStrokes = !projectedFacesOcclude(faces);
+
+    if (hoistStrokes) {
+      const fillPaths = faces.map((f) => {
+        const attrs = [`d="${pathFor(f.points, p)}"`, `fill="${f.fill}"`, ...opacityAttr(f.opacity, p), ...annotateAttrs(f.annotate)];
+        return `    <path ${attrs.join(' ')}/>`;
+      });
+      const strokePaths = faces.map((f) => {
+        const attrs = [`d="${pathFor(f.points, p)}"`, ...opacityAttr(f.opacity, p), ...annotateAttrs(f.annotate)];
+        return `    <path ${attrs.join(' ')}/>`;
+      });
+      return (
+        open +
+        `  <g stroke="none">\n` +
+        fillPaths.join('\n') +
+        `\n  </g>\n` +
+        `  <g fill="none" ${strokeGroupAttrs}>\n` +
+        strokePaths.join('\n') +
+        `\n  </g>\n</svg>\n`
+      );
+    }
+
+    const paths = faces.map((f) => {
+      const attrs = [
+        `d="${pathFor(f.points, p)}"`,
+        `fill="${f.fill}"`,
+        ...opacityAttr(f.opacity, p),
+        ...annotateAttrs(f.annotate),
+      ];
+      return `    <path ${attrs.join(' ')}/>`;
+    });
+    return open + `  <g ${strokeGroupAttrs}>\n` + paths.join('\n') + `\n  </g>\n</svg>\n`;
+  }
+
+  // outline / wireframe: strokes only
+  const paths = faces.map((f) => {
+    const attrs = [
+      `d="${pathFor(f.points, p)}"`,
+      'fill="none"',
+      ...(f.hidden ? [`opacity="${o.hiddenOpacity}"`] : opacityAttr(f.opacity, p)),
+      ...annotateAttrs(f.annotate),
+    ];
+    return `    <path ${attrs.join(' ')}/>`;
+  });
+  return open + `  <g ${strokeGroupAttrs}>\n` + paths.join('\n') + `\n  </g>\n</svg>\n`;
+}
+
 /** Render a voxel model to an SVG document string. */
 export function renderSvg(model: VoxelModel, opts: RenderOptions = {}): RenderResult {
   const o = { ...DEFAULTS, ...opts };
   const faces = projectFaces(model, opts);
   const vb = viewBoxFor(faces, o.padding + o.strokeWidth / 2);
-  const p = o.precision;
 
-  const paths = faces.map((f) => {
-    const attrs: string[] = [`d="${pathFor(f.points, p)}"`];
-    if (o.mode === 'filled') attrs.push(`fill="${f.fill}"`);
-    else attrs.push('fill="none"');
-    if (o.mode === 'wireframe' && !isVisibleFace(f.face)) attrs.push(`opacity="${o.hiddenOpacity}"`);
-    if (o.annotate) {
-      attrs.push(`data-face="${f.face}"`, `data-voxel="${f.voxel.x},${f.voxel.y},${f.voxel.z}"`);
-    }
-    return `  <path ${attrs.join(' ')}/>`;
-  });
+  const pathFaces: PathFace[] = faces.map((f) => ({
+    points: f.points,
+    fill: o.mode === 'filled' ? f.fill : 'none',
+    depth: f.depth,
+    hidden: o.mode === 'wireframe' && !isVisibleFace(f.face),
+    annotate: o.annotate ? { face: f.face, voxel: `${f.voxel.x},${f.voxel.y},${f.voxel.z}` } : undefined,
+  }));
 
-  const bg = o.background
-    ? `  <rect x="${fmt(vb.x, p)}" y="${fmt(vb.y, p)}" width="${fmt(vb.w, p)}" height="${fmt(vb.h, p)}" fill="${o.background}"/>\n`
-    : '';
-
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${[vb.x, vb.y, vb.w, vb.h].map((n) => fmt(n, p)).join(' ')}" ` +
-    `width="${fmt(vb.w, p)}" height="${fmt(vb.h, p)}">\n` +
-    bg +
-    `  <g stroke="${o.stroke}" stroke-width="${o.strokeWidth}" stroke-linejoin="${o.strokeLinejoin}" stroke-linecap="round">\n` +
-    paths.map((l) => '  ' + l).join('\n') +
-    '\n  </g>\n</svg>\n';
-
-  return { svg, viewBox: vb, faces };
+  return { svg: assembleSvg(pathFaces, vb, o), viewBox: vb, faces };
 }
 
 
@@ -198,7 +354,6 @@ function transformPoint(p: Vec3, c: Vec3, t: VoxelTransform): Vec3 {
 export function renderFrame(model: VoxelModel, transforms: VoxelTransform[], opts: FrameOptions = {}): RenderResult {
   const o = { ...DEFAULTS, ...opts };
   const colors: FaceColors = { ...colorways.light, ...opts.colors };
-  const p = o.precision;
   const key = (v: Vec3) => `${v.x},${v.y},${v.z}`;
   const rest = new Set(model.voxels.map((v, i) => (isRest(transforms[i] ?? AT_REST_T) ? key(v) : '')).filter(Boolean));
 
@@ -229,23 +384,16 @@ export function renderFrame(model: VoxelModel, transforms: VoxelTransform[], opt
   faces.sort((a, b) => a.depth - b.depth || faceRank[a.face] - faceRank[b.face]);
 
   const vb = opts.viewBox ?? viewBoxFor(faces, o.padding + o.strokeWidth / 2);
-  const paths = faces.map((f) => {
-    const attrs: string[] = [`d="${pathFor(f.points, p)}"`, `fill="${o.mode === 'filled' ? f.fill : 'none'}"`];
-    if (f.opacity < 1) attrs.push(`opacity="${fmt(f.opacity, 3)}"`);
-    if (o.annotate) attrs.push(`data-face="${f.face}"`, `data-voxel="${f.index}"`);
-    return `  <path ${attrs.join(' ')}/>`;
-  });
-  const bg = o.background
-    ? `  <rect x="${fmt(vb.x, p)}" y="${fmt(vb.y, p)}" width="${fmt(vb.w, p)}" height="${fmt(vb.h, p)}" fill="${o.background}"/>\n`
-    : '';
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${[vb.x, vb.y, vb.w, vb.h].map((n) => fmt(n, p)).join(' ')}" ` +
-    `width="${fmt(vb.w, p)}" height="${fmt(vb.h, p)}">\n` +
-    bg +
-    `  <g stroke="${o.stroke}" stroke-width="${o.strokeWidth}" stroke-linejoin="${o.strokeLinejoin}" stroke-linecap="round">\n` +
-    paths.map((l) => '  ' + l).join('\n') +
-    '\n  </g>\n</svg>\n';
-  return { svg, viewBox: vb, faces };
+  const pathFaces: PathFace[] = faces.map((f) => ({
+    points: f.points,
+    fill: o.mode === 'filled' ? f.fill : 'none',
+    depth: f.depth,
+    opacity: f.opacity,
+    hidden: o.mode === 'wireframe' && !isVisibleFace(f.face),
+    annotate: o.annotate ? { face: f.face, voxel: `${f.index}` } : undefined,
+  }));
+
+  return { svg: assembleSvg(pathFaces, vb, o), viewBox: vb, faces };
 }
 
 const AT_REST_T: VoxelTransform = { offset: { x: 0, y: 0, z: 0 }, scale: 1, opacity: 1, spin: 0 };

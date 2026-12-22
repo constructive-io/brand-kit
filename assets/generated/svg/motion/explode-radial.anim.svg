@@ -506,7 +506,7 @@
   </g>
 <animate attributeName="visibility" values="hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;visible;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden" keyTimes="0;0.022;0.043;0.065;0.087;0.109;0.13;0.152;0.174;0.196;0.217;0.239;0.261;0.283;0.304;0.326;0.348;0.37;0.391;0.413;0.435;0.457;0.478;0.5;0.522;0.543;0.565;0.587;0.609;0.63;0.652;0.674;0.696;0.717;0.739;0.761;0.783;0.804;0.826;0.848;0.87;0.891;0.913;0.935;0.957;0.978" dur="5s" calcMode="discrete" repeatCount="indefinite"/></g>
 <g visibility="hidden">
-  <g stroke="#01A1FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <g stroke="none">
     <path d="M155.885 150L103.923 180L103.923 120L155.885 90Z" fill="#01A1FF"/>
     <path d="M103.923 60L155.885 90L103.923 120L51.962 90Z" fill="#FFFFFF"/>
     <path d="M51.962 210L0 180L0 120L51.962 150Z" fill="#FFFFFF"/>
@@ -522,6 +522,23 @@
     <path d="M51.962 90L0 120L0 60L51.962 30Z" fill="#01A1FF"/>
     <path d="M51.962 -90L103.923 -60L51.962 -30L0 -60Z" fill="#FFFFFF"/>
     <path d="M0 0L51.962 30L0 60L-51.962 30Z" fill="#FFFFFF"/>
+  </g>
+  <g fill="none" stroke="#01A1FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M155.885 150L103.923 180L103.923 120L155.885 90Z"/>
+    <path d="M103.923 60L155.885 90L103.923 120L51.962 90Z"/>
+    <path d="M51.962 210L0 180L0 120L51.962 150Z"/>
+    <path d="M103.923 180L51.962 210L51.962 150L103.923 120Z"/>
+    <path d="M51.962 90L103.923 120L51.962 150L0 120Z"/>
+    <path d="M155.885 -30L103.923 0L103.923 -60L155.885 -90Z"/>
+    <path d="M0 180L-51.962 150L-51.962 90L0 120Z"/>
+    <path d="M51.962 150L0 180L0 120L51.962 90Z"/>
+    <path d="M103.923 -120L155.885 -90L103.923 -60L51.962 -90Z"/>
+    <path d="M51.962 30L0 0L0 -60L51.962 -30Z"/>
+    <path d="M103.923 0L51.962 30L51.962 -30L103.923 -60Z"/>
+    <path d="M0 120L-51.962 90L-51.962 30L0 60Z"/>
+    <path d="M51.962 90L0 120L0 60L51.962 30Z"/>
+    <path d="M51.962 -90L103.923 -60L51.962 -30L0 -60Z"/>
+    <path d="M0 0L51.962 30L0 60L-51.962 30Z"/>
   </g>
 <animate attributeName="visibility" values="hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;visible;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden" keyTimes="0;0.022;0.043;0.065;0.087;0.109;0.13;0.152;0.174;0.196;0.217;0.239;0.261;0.283;0.304;0.326;0.348;0.37;0.391;0.413;0.435;0.457;0.478;0.5;0.522;0.543;0.565;0.587;0.609;0.63;0.652;0.674;0.696;0.717;0.739;0.761;0.783;0.804;0.826;0.848;0.87;0.891;0.913;0.935;0.957;0.978" dur="5s" calcMode="discrete" repeatCount="indefinite"/></g>
 <g visibility="hidden">

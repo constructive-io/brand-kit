@@ -109,9 +109,11 @@ A colorway assigns a fill to each visible face plus the edge stroke.
 | `dark` | Ink | Ink | Blue | Blue | Ink and dark backgrounds |
 | `mono` | White | White | White | Ink | One-color print, embossing |
 | `solid` | `#4FBDFF` | `#0186D6` | Blue | Blue | 3D / shaded contexts (OBJ, renders) |
+| `brand` | Blue | Blue | White | White | On brand-blue (`#01A1FF`) backgrounds |
 
-The right face is always the brand blue: it is the "lit" face and the one thing that makes the mark read as
-Constructive even at 16 px.
+On light and dark colorways the right face is brand blue: it is the "lit" face and the one thing that makes
+the mark read as Constructive even at 16 px. On `brand`, lighting is preserved (right face brightest) with
+opaque blue top/left faces and white right face and stroke so the mark holds on a blue field.
 
 ## 4. Typography
 
@@ -139,8 +141,8 @@ Rules:
 
 - Clear space of at least one cube edge (`s`) around the mark on all sides.
 - Minimum size 24 px for the mark; below that the cubes merge and it becomes a blob.
-- `light` on White/Mist, `dark` on Ink. Do not place the `light` mark on Blue — use the `*-brand-bg` lockups, which
-  carry their own background.
+- `light` on White/Mist, `dark` on Ink, `brand` on Blue. Official `*-brand-bg` lockups carry their own background;
+  the generated `mark-brand.svg` is the cube mark alone for blue fields.
 - Never rotate, skew, mirror, or change the isometric angle. The mark's orientation *is* the derivation.
 - Never recolor individual faces, add shadows, bevels, gradients, or outlines beyond the defined stroke.
 - Never redraw. Regenerate from this kit if a new size or colorway is needed.

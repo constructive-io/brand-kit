@@ -1,4 +1,6 @@
 import {
+  colors,
+  colorways,
   depth,
   exposedFaces,
   gridToVoxels,
@@ -42,5 +44,18 @@ describe('gridToVoxels', () => {
     const slab = gridToVoxels([[1, 1], [1, 1]], 'xy');
     expect(slab.voxels).toHaveLength(4);
     expect(exposedFaces(slab)).toHaveLength(4 * 6 - 4 * 2);
+  });
+});
+
+describe('colorways', () => {
+  it('includes brand for blue backgrounds', () => {
+    expect(colorways.brand).toEqual({
+      top: colors.blue,
+      left: colors.blue,
+      right: colors.white,
+      stroke: colors.white,
+    });
+    expect(colorways.brand.top).toBe('#01A1FF');
+    expect(colorways.brand.stroke).toBe('#FFFFFF');
   });
 });

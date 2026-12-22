@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-167.413 -295.782 403.444 731.948" width="403.444" height="731.948">
 <g visibility="hidden">
-  <g stroke="#01A1FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <g stroke="none">
     <path d="M155.885 150L103.923 180L103.923 120L155.885 90Z" fill="#01A1FF"/>
     <path d="M103.923 60L155.885 90L103.923 120L51.962 90Z" fill="#FFFFFF"/>
     <path d="M51.962 210L0 180L0 120L51.962 150Z" fill="#FFFFFF"/>
@@ -16,6 +16,23 @@
     <path d="M51.962 90L0 120L0 60L51.962 30Z" fill="#01A1FF"/>
     <path d="M51.962 -90L103.923 -60L51.962 -30L0 -60Z" fill="#FFFFFF"/>
     <path d="M0 0L51.962 30L0 60L-51.962 30Z" fill="#FFFFFF"/>
+  </g>
+  <g fill="none" stroke="#01A1FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M155.885 150L103.923 180L103.923 120L155.885 90Z"/>
+    <path d="M103.923 60L155.885 90L103.923 120L51.962 90Z"/>
+    <path d="M51.962 210L0 180L0 120L51.962 150Z"/>
+    <path d="M103.923 180L51.962 210L51.962 150L103.923 120Z"/>
+    <path d="M51.962 90L103.923 120L51.962 150L0 120Z"/>
+    <path d="M155.885 -30L103.923 0L103.923 -60L155.885 -90Z"/>
+    <path d="M0 180L-51.962 150L-51.962 90L0 120Z"/>
+    <path d="M51.962 150L0 180L0 120L51.962 90Z"/>
+    <path d="M103.923 -120L155.885 -90L103.923 -60L51.962 -90Z"/>
+    <path d="M51.962 30L0 0L0 -60L51.962 -30Z"/>
+    <path d="M103.923 0L51.962 30L51.962 -30L103.923 -60Z"/>
+    <path d="M0 120L-51.962 90L-51.962 30L0 60Z"/>
+    <path d="M51.962 90L0 120L0 60L51.962 30Z"/>
+    <path d="M51.962 -90L103.923 -60L51.962 -30L0 -60Z"/>
+    <path d="M0 0L51.962 30L0 60L-51.962 30Z"/>
   </g>
 <animate attributeName="visibility" values="visible;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden" keyTimes="0;0.014;0.028;0.042;0.056;0.069;0.083;0.097;0.111;0.125;0.139;0.153;0.167;0.181;0.194;0.208;0.222;0.236;0.25;0.264;0.278;0.292;0.306;0.319;0.333;0.347;0.361;0.375;0.389;0.403;0.417;0.431;0.444;0.458;0.472;0.486;0.5;0.514;0.528;0.542;0.556;0.569;0.583;0.597;0.611;0.625;0.639;0.653;0.667;0.681;0.694;0.708;0.722;0.736;0.75;0.764;0.778;0.792;0.806;0.819;0.833;0.847;0.861;0.875;0.889;0.903;0.917;0.931;0.944;0.958;0.972;0.986" dur="4s" calcMode="discrete" repeatCount="indefinite"/></g>
 <g visibility="hidden">
@@ -1559,7 +1576,7 @@
   </g>
 <animate attributeName="visibility" values="hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;visible;hidden" keyTimes="0;0.014;0.028;0.042;0.056;0.069;0.083;0.097;0.111;0.125;0.139;0.153;0.167;0.181;0.194;0.208;0.222;0.236;0.25;0.264;0.278;0.292;0.306;0.319;0.333;0.347;0.361;0.375;0.389;0.403;0.417;0.431;0.444;0.458;0.472;0.486;0.5;0.514;0.528;0.542;0.556;0.569;0.583;0.597;0.611;0.625;0.639;0.653;0.667;0.681;0.694;0.708;0.722;0.736;0.75;0.764;0.778;0.792;0.806;0.819;0.833;0.847;0.861;0.875;0.889;0.903;0.917;0.931;0.944;0.958;0.972;0.986" dur="4s" calcMode="discrete" repeatCount="indefinite"/></g>
 <g visibility="hidden">
-  <g stroke="#01A1FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <g stroke="none">
     <path d="M155.885 150L103.923 180L103.923 120L155.885 90Z" fill="#01A1FF"/>
     <path d="M103.923 60L155.885 90L103.923 120L51.962 90Z" fill="#FFFFFF"/>
     <path d="M51.962 210L0 180L0 120L51.962 150Z" fill="#FFFFFF"/>
@@ -1575,6 +1592,23 @@
     <path d="M51.962 90L0 120L0 60L51.962 30Z" fill="#01A1FF"/>
     <path d="M51.962 -90L103.923 -60L51.962 -30L0 -60Z" fill="#FFFFFF"/>
     <path d="M0 0L51.962 30L0 60L-51.962 30Z" fill="#FFFFFF"/>
+  </g>
+  <g fill="none" stroke="#01A1FF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M155.885 150L103.923 180L103.923 120L155.885 90Z"/>
+    <path d="M103.923 60L155.885 90L103.923 120L51.962 90Z"/>
+    <path d="M51.962 210L0 180L0 120L51.962 150Z"/>
+    <path d="M103.923 180L51.962 210L51.962 150L103.923 120Z"/>
+    <path d="M51.962 90L103.923 120L51.962 150L0 120Z"/>
+    <path d="M155.885 -30L103.923 0L103.923 -60L155.885 -90Z"/>
+    <path d="M0 180L-51.962 150L-51.962 90L0 120Z"/>
+    <path d="M51.962 150L0 180L0 120L51.962 90Z"/>
+    <path d="M103.923 -120L155.885 -90L103.923 -60L51.962 -90Z"/>
+    <path d="M51.962 30L0 0L0 -60L51.962 -30Z"/>
+    <path d="M103.923 0L51.962 30L51.962 -30L103.923 -60Z"/>
+    <path d="M0 120L-51.962 90L-51.962 30L0 60Z"/>
+    <path d="M51.962 90L0 120L0 60L51.962 30Z"/>
+    <path d="M51.962 -90L103.923 -60L51.962 -30L0 -60Z"/>
+    <path d="M0 0L51.962 30L0 60L-51.962 30Z"/>
   </g>
 <animate attributeName="visibility" values="hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;hidden;visible" keyTimes="0;0.014;0.028;0.042;0.056;0.069;0.083;0.097;0.111;0.125;0.139;0.153;0.167;0.181;0.194;0.208;0.222;0.236;0.25;0.264;0.278;0.292;0.306;0.319;0.333;0.347;0.361;0.375;0.389;0.403;0.417;0.431;0.444;0.458;0.472;0.486;0.5;0.514;0.528;0.542;0.556;0.569;0.583;0.597;0.611;0.625;0.639;0.653;0.667;0.681;0.694;0.708;0.722;0.736;0.75;0.764;0.778;0.792;0.806;0.819;0.833;0.847;0.861;0.875;0.889;0.903;0.917;0.931;0.944;0.958;0.972;0.986" dur="4s" calcMode="discrete" repeatCount="indefinite"/></g>
 </svg>
