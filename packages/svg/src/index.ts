@@ -349,7 +349,7 @@ export function renderSvgFitted(model: VoxelModel, box: TargetBox, opts: FitOpti
   const unitVb = viewBoxFor(unitFaces, 0);
   const availW = box.width - margin * 2;
   const availH = box.height - margin * 2;
-  if (availW <= 0 || availH <= 0) {
+  if (!(availW > 0) || !(availH > 0)) {
     throw new Error(`target box (${box.width}x${box.height}) leaves no room after margin ${margin}`);
   }
   const hasExplicitStroke = opts.strokeWidth !== undefined;
