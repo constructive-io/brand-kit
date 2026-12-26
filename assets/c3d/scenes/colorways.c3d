@@ -1,0 +1,56 @@
+# The five brand colourways, each its own asset file, in a row along the screen's horizontal.
+# Long lens (narrow fovy, camera far back) for a near-orthographic isometric view, as in the brand kit.
+view bgcolor 0.8963 0.9216 0.9560
+view transform standard
+
+select Cam0
+position 7274.6100 7276.6100 -7274.6100
+camera lookat 0 2 0
+fovy 0.06050
+znear 12474.0
+zfar 12726.0
+
+import "../constructive-logo.c3d" as solid
+select /obj/solid
+translate 9.6 0 9.6
+
+import "../constructive-logo-light.c3d" as light
+select /obj/light
+translate 4.8 0 4.8
+
+import "../constructive-logo-dark.c3d" as dark
+
+import "../constructive-logo-brand.c3d" as brand
+select /obj/brand
+translate -4.8 0 -4.8
+
+import "../constructive-logo-mono.c3d" as mono
+select /obj/mono
+translate -9.6 0 -9.6
+
+# dark is meant for Ink and brand for Blue: a floor panel under each.
+add /geo/floor_dark box
+set width 3.6
+set height 0.04
+set depth 6.2
+add geo
+name floor_dark
+position 0 -0.02 0
+rotate -45 0 1 0
+diffuse 0.0168 0.0168 0.0168 1
+connect /geo/floor_dark/geometry /obj/floor_dark/geometry
+
+add /geo/floor_brand box
+set width 3.6
+set height 0.04
+set depth 6.2
+add geo
+name floor_brand
+position -4.8 -0.02 -4.8
+rotate -45 0 1 0
+diffuse 0.0003 0.3564 1.0000 1
+connect /geo/floor_brand/geometry /obj/floor_brand/geometry
+
+add light
+light ambient
+light intensity 3.14159265

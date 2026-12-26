@@ -1,0 +1,31 @@
+# The same logo at three cube sizes: 0.5 m, 1 m and 2 m.
+# Long lens (narrow fovy, camera far back) for a near-orthographic isometric view, as in the brand kit.
+# Only cube_size changes; every cube's place and scale follow it, so each mark stays flush.
+# The three stand in a row along the screen's horizontal, (-1, 0, 1) on the ground.
+view bgcolor 0.8963 0.9216 0.9560
+view transform standard
+
+select Cam0
+position 5715.7800 4999.1800 -5715.7800
+camera lookat 0 3.4 0
+fovy 0.08119
+znear 9407.5
+zfar 9597.6
+
+import "../constructive-logo.c3d" as small
+select /obj/small/cube_size
+scale 0.5 0.5 0.5
+select /obj/small
+translate 4.6 0 4.6
+
+import "../constructive-logo.c3d" as medium
+
+import "../constructive-logo.c3d" as large
+select /obj/large/cube_size
+scale 2 2 2
+select /obj/large
+translate -5.6 0 -5.6
+
+add light
+light ambient
+light intensity 3.14159265

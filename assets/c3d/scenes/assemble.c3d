@@ -1,0 +1,23 @@
+# Assemble: the six cubes fly in from outside, top row first, and lock into the Constructive C.
+# Long lens (narrow fovy, camera far back) for a near-orthographic isometric view, as in the brand kit.
+# 4 s at 30 fps. assemble goes 0 -> 1 from 0.3 s to 3.0 s, eased in and out.
+view bgcolor 0.8963 0.9216 0.9560
+view transform standard
+
+select Cam0
+position 5715.7800 5538.3800 -5715.7800
+camera lookat 0 2.6 0
+fovy 0.06050
+znear 9699.2
+zfar 9895.2
+
+import "../constructive-logo.c3d" as logo
+
+add channel
+name assemble
+expr /ch/assemble/value "smoothstep(0.3, 3.0, $T)"
+expr /obj/logo/assemble/ty "ch('/ch/assemble')"
+
+add light
+light ambient
+light intensity 3.14159265

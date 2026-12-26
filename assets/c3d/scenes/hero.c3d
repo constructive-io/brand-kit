@@ -1,0 +1,18 @@
+# Canonical isometric hero view of the Constructive logo, light colourway.
+# Long lens (narrow fovy, camera far back) for a near-orthographic isometric view, as in the brand kit.
+view bgcolor 0.8963 0.9216 0.9560
+view transform standard
+
+select Cam0
+position 5196.1500 5198.1500 -5196.1500
+camera lookat 0 2 0
+fovy 0.04690
+znear 8910.0
+zfar 9090.0
+
+import "../constructive-logo-light.c3d" as logo
+
+# Flat light: an ambient of pi returns each face's own colour, so the brand colours show exactly.
+add light
+light ambient
+light intensity 3.14159265

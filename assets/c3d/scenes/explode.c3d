@@ -1,0 +1,23 @@
+# Explode and return: the mark flies apart radially, holds, and comes back together.
+# Long lens (narrow fovy, camera far back) for a near-orthographic isometric view, as in the brand kit.
+# 5 s at 30 fps.
+view bgcolor 0.8963 0.9216 0.9560
+view transform standard
+
+select Cam0
+position 6235.3800 6237.3800 -6235.3800
+camera lookat 0 2 0
+fovy 0.06735
+znear 10692.0
+zfar 10908.0
+
+import "../constructive-logo.c3d" as logo
+
+add channel
+name explode
+expr /ch/explode/value "smoothstep(0.4, 1.8, $T) - smoothstep(3.0, 4.6, $T)"
+expr /obj/logo/explode/ty "ch('/ch/explode')"
+
+add light
+light ambient
+light intensity 3.14159265
